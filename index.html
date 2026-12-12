@@ -119,8 +119,8 @@ function doPost(e){var L=LockService.getScriptLock();L.waitLock(25000);var out;t
 `;
 const GAS=()=>'// AMOA Tiffin System - Google Apps Script backend (auto-generated, same code as the app core)\n\n'+[sha256,DEF,run].map(f=>f.toString()).join('\n\n')+'\n'+WRAP;
 /* ======== CLIENT ======== */
-const K='amoa_tiffin_v2',$=s=>document.querySelector(s),val=i=>$('#'+i).value;
-let API=localStorage.amoa_api||'',tok=localStorage.amoa_tok||'',V={},tab='',DB=JSON.parse(localStorage[K]||'null')||DEF();
+const DEFAULT_API='https://script.google.com/macros/s/AKfycbyQxsWRsxDU5q3idgkEz8fqSE3jVblFpvq_RFz4JPtzB8TLwWMlii8XfBbjLdAPoSsr/exec',K='amoa_tiffin_v2',$=s=>document.querySelector(s),val=i=>$('#'+i).value;
+let API=localStorage.getItem('amoa_api')??DEFAULT_API,tok=localStorage.amoa_tok||'',V={},tab='',DB=JSON.parse(localStorage[K]||'null')||DEF();
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>new Date().toISOString().slice(0,10),r2=n=>Math.round(n*100)/100,fd=s=>String(s).slice(0,16).replace('T',' ');
 function toast(m,x){const t=$('#t');t.textContent=m;t.className=x?'e':'';t.style.display='block';clearTimeout(t.k);t.k=setTimeout(()=>t.style.display='none',3500)}
@@ -135,7 +135,7 @@ function showImg(s){$('#dlg').innerHTML='<img src="'+s+'"><br><button class="o" 
 function dl(txt,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
 function srv(){$('#dlg').innerHTML=`<div class="s"><h3 style="margin:0">Server Mode</h3><p class="m">Current: <b>${API?'☁ Cloud (Google Apps Script)':'💾 Local (this device only)'}</b></p><label>Apps Script Web App URL (/exec)<input id="au" value="${e(API)}" placeholder="https://script.google.com/macros/s/.../exec"></label>
 <div class="r"><button onclick="setApi(val('au').trim())">Save &amp; Connect</button><button class="o" onclick="setApi('')">Use Local</button></div><button class="o" onclick="gasCode()">Get Code.gs for Google Apps Script</button><button class="o" onclick="$('#dlg').close()">Close</button></div>`;$('#dlg').showModal()}
-function setApi(u){if(u&&!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u))return toast('Enter the full https://script.google.com/.../exec URL',1);if(u)localStorage.amoa_api=u;else localStorage.removeItem('amoa_api');localStorage.removeItem('amoa_tok');location.reload()}
+function setApi(u){if(u&&!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u))return toast('Enter the full https://script.google.com/.../exec URL',1);localStorage.setItem('amoa_api',u);localStorage.removeItem('amoa_tok');location.reload()}
 function gasCode(){$('#dlg').innerHTML=`<div class="s"><h3 style="margin:0">Code.gs</h3><ol class="m" style="padding-left:18px;margin:0"><li>Open script.google.com → New project → paste this over Code.gs.</li><li>Project Settings → Script Properties → add <b>SETUP_SECRET</b> = your own secret.</li><li>Deploy → New deployment → Web app → Execute as <b>Me</b>, access <b>Anyone</b> → copy /exec URL.</li><li>Paste URL in ⚙ Server, then run the Setup form.</li></ol><textarea class="code" id="gc" readonly></textarea><div class="r"><button onclick="$('#gc').select();document.execCommand('copy');toast('Copied')">Copy</button><button class="o" onclick="dl(GAS(),'Code.gs','text/plain')">Download</button><button class="o" onclick="$('#dlg').close()">Close</button></div></div>`;$('#gc').value=GAS()}
 function logout(){go('logout',{},'Logged out',()=>{tok='';localStorage.removeItem('amoa_tok');tab=''})}
 function render(){const me=V.me;$('#lo').style.display=me?'':'none';$('#sub').textContent=(API?'☁ ':'')+(me?t(me.role):'');
